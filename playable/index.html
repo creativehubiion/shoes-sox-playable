@@ -86,9 +86,10 @@ loadImg('bg', base+'BG.png');
 loadImg('logo', base+'logo.png');
 loadImg('startdim', base+'start dim.png');
 loadImg('startboard', base+'start board.png?v='+Date.now());
+loadImg('congratsboard', base+'congrats board.png?v='+Date.now());
 loadImg('arrow', base+'arrow.png');
-loadImg('bestbrands', base+'the best big brands.png');
-loadImg('biggestrange', base+'the biggest range.png');
+loadImg('bestbrands', base+'the best big brands.png?v='+Date.now());
+loadImg('biggestrange', base+'the biggest range.png?v='+Date.now());
 loadImg('drawer', base+'drawer.png?v='+Math.random());
 loadImg('endbg', base+'end card bg.png');
 loadImg('endcta', base+'end screen cta.png?v='+Math.random());
@@ -491,6 +492,52 @@ function drawGameScreen(time){
       ctx.restore();
     }
 
+    if(a.type==='congratsboard'){
+      var congratsImg=images.congratsboard;
+      if(congratsImg){
+        // Pop in (0-0.25), hold (0.25-0.65), reverse pop out (0.65-1.0)
+        var s;
+        if(p<0.25){
+          // Spring pop in
+          var t=p/0.25;
+          if(t<0.4){
+            var u=t/0.4;
+            s=1.09*(1-Math.pow(1-u,3));
+          } else {
+            var u=(t-0.4)/0.6;
+            s=1.0+0.09*Math.cos(u*Math.PI*3)*Math.exp(-5*u);
+          }
+        } else if(p<0.5){
+          s=1;
+        } else {
+          // Reverse spring pop out (mirror of pop in)
+          var t=1-(p-0.5)/0.5;
+          if(t<0.4){
+            var u=t/0.4;
+            s=1.09*(1-Math.pow(1-u,3));
+          } else {
+            var u=(t-0.4)/0.6;
+            s=1.0+0.09*Math.cos(u*Math.PI*3)*Math.exp(-5*u);
+          }
+        }
+        s=Math.max(0,s);
+
+        // 80% black dimmer behind card (fades with card)
+        ctx.save();
+        ctx.globalAlpha=0.8*s;
+        ctx.fillStyle='#000';
+        ctx.fillRect(0,0,GW,GH);
+        ctx.restore();
+
+        // Draw congrats board centered with spring scale
+        ctx.save();
+        ctx.translate(GW/2, GH/2);
+        ctx.scale(s, s);
+        ctx.drawImage(congratsImg, -congratsImg.width/2, -congratsImg.height/2);
+        ctx.restore();
+      }
+    }
+
     if(p>=1){
       // When unlock card animation ends, reveal shoe in the drop cell
       if(a.type==='unlockcard' && a.dropCell>=0){
@@ -519,16 +566,16 @@ function drawGameScreen(time){
     if(images.biggestrange) ctx.drawImage(images.biggestrange, 34, 827);
   }
 
-  // // DEBUG: skip to end screen button
-  // ctx.save();
-  // ctx.fillStyle='rgba(255,0,0,0.5)';
-  // ctx.fillRect(580,10,50,30);
-  // ctx.fillStyle='#fff';
-  // ctx.font='bold 12px sans-serif';
-  // ctx.textAlign='center';
-  // ctx.textBaseline='middle';
-  // ctx.fillText('END',605,25);
-  // ctx.restore();
+  // DEBUG: skip to end screen button
+  ctx.save();
+  ctx.fillStyle='rgba(255,0,0,0.5)';
+  ctx.fillRect(580,10,50,30);
+  ctx.fillStyle='#fff';
+  ctx.font='bold 12px sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText('END',605,25);
+  ctx.restore();
 
 
   // Shoes&Sox logo at top (always topmost layer)
@@ -909,10 +956,10 @@ function onDown(e){
   }
 
 
-  // // DEBUG: skip to end
-  // if(state==='playing' && pos.x>=580 && pos.x<=630 && pos.y>=10 && pos.y<=40){
-  //   state='end'; return;
-  // }
+  // DEBUG: skip to end
+  if(state==='playing' && pos.x>=580 && pos.x<=630 && pos.y>=10 && pos.y<=40){
+    state='end'; return;
+  }
 
   if(state!=='playing') return;
 
@@ -1043,7 +1090,11 @@ function onUp(e){
       matchedCount++;
 
       if(matchedCount===8){
-        setTimeout(function(){ state='end'; },4000);
+        // Show congrats board after unlock card animates out (2500ms), then go to end screen
+        setTimeout(function(){
+          anims.push({type:'congratsboard',start:performance.now(),duration:2200});
+        },2700);
+        setTimeout(function(){ state='end'; },5200);
       }
     } else {
       playSound('error');
