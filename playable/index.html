@@ -338,10 +338,18 @@ function drawGameScreen(time){
     }
   }
 
+  // Determine if intro drag is active (hide cell 0 during drag/merge phases)
+  var introDragPhase=false;
+  if(state==='intro'){
+    var introRaw=(time/2500)%1;
+    introDragPhase=(introRaw>=0.1 && introRaw<0.85);
+  }
+
   // Draw grid cells
   for(var i=0;i<16;i++){
     if(board[i]<0) continue; // matched cells = invisible (grid rects are reference only)
     if(isDragging && dragIdx===i) continue; // draw separately as dragged
+    if(introDragPhase && i===0) continue; // hide source cell during intro drag
 
     var cell=CELLS[i];
     ctx.save();
@@ -692,24 +700,85 @@ function drawIntroOverlay(time){
     ctx.drawImage(images.startdim,0,0,GW,GH);
   }
 
-  // ── Drag hint animation ──
+  // ── Drag hint: animate logo from cell 0 to cell 2 ──
   var pair=findHintPair();
-  if(pair && images.arrow){
+  if(pair){
     var c0=CELLS[pair[0]], c1=CELLS[pair[1]];
-    // Ease-out cubic: fast start, damps as it approaches end
-    var raw=(time/2000)%1;
-    var t=1-Math.pow(1-raw,3);
-    var ax=c0.x+c0.w/2+(c1.x+c1.w/2-c0.x-c0.w/2)*t;
-    var ay=c0.y+c0.h/2+(c1.y+c1.h/2-c0.y-c0.h/2)*t;
-    // Fade out near the end of each loop
-    var alpha=raw<0.85?1:(1-(raw-0.85)/0.15);
+    var brandIdx=board[pair[0]];
+    var logoImg=images[BRANDS[brandIdx]];
 
-    // Arrow PNG sliding from c0 to c1
-    ctx.save();
-    ctx.globalAlpha=alpha;
-    var aw=images.arrow.width, ah=images.arrow.height;
-    ctx.drawImage(images.arrow, ax-aw/2, ay-ah/2);
-    ctx.restore();
+    // 2.5s cycle: 0-0.1 pause, 0.1-0.7 drag, 0.7-0.85 merge flash, 0.85-1.0 pause+fade reset
+    var raw=(time/2500)%1;
+
+    if(logoImg){
+      var pad=(brandIdx===0)?22:10;
+
+      if(raw<0.1){
+        // Pause: both logos sitting in cells, source pulses gently
+        var pulse=0.8+0.2*Math.sin(time/200);
+        // Source cell logo (pulsing)
+        ctx.save();
+        ctx.globalAlpha=pulse;
+        drawBrandInCell(c0.x,c0.y,c0.w,c0.h,brandIdx,1.0);
+        ctx.restore();
+        // Target cell logo
+        drawBrandInCell(c1.x,c1.y,c1.w,c1.h,brandIdx,1.0);
+
+      } else if(raw<0.7){
+        // Dragging phase
+        var dt=(raw-0.1)/0.6;
+        var t=1-Math.pow(1-dt,3); // ease-out cubic
+
+        // Source cell empty during drag (logo picked up)
+
+        // Target cell glows as drag approaches
+        if(dt>0.4){
+          var glowAlpha=(dt-0.4)/0.6;
+          ctx.save();
+          ctx.shadowColor='#ffdd00';
+          ctx.shadowBlur=18*glowAlpha;
+          ctx.strokeStyle='rgba(255,221,0,'+glowAlpha+')';
+          ctx.lineWidth=3.5;
+          roundRect(c1.x,c1.y,c1.w,c1.h,CR);
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Target logo
+        var targetScale=1.0+(dt>0.4?(dt-0.4)/0.6*0.2:0);
+        drawBrandInCell(c1.x,c1.y,c1.w,c1.h,brandIdx,targetScale);
+
+        // Dragged logo following path
+        var dx=c0.x+(c1.x-c0.x)*t;
+        var dy=c0.y+(c1.y-c0.y)*t;
+        ctx.save();
+        ctx.globalAlpha=0.7;
+        ctx.shadowColor='rgba(0,0,0,0.35)';
+        ctx.shadowBlur=18;
+        ctx.shadowOffsetY=6;
+        drawBrandInCell(dx,dy,c0.w,c0.h,brandIdx,1.1);
+        ctx.restore();
+
+      } else if(raw<0.85){
+        // Merge flash
+        var mt=(raw-0.7)/0.15;
+        var flashAlpha=1-mt;
+        ctx.save();
+        ctx.globalAlpha=flashAlpha;
+        ctx.shadowColor='#00ffcc';
+        ctx.shadowBlur=40*flashAlpha;
+        drawBrandInCell(c1.x,c1.y,c1.w,c1.h,brandIdx,1+mt*0.3);
+        ctx.restore();
+
+      } else {
+        // Fade reset pause — logos reappear
+        var ft=(raw-0.85)/0.15;
+        ctx.save();
+        ctx.globalAlpha=ft;
+        drawBrandInCell(c0.x,c0.y,c0.w,c0.h,brandIdx,1.0);
+        drawBrandInCell(c1.x,c1.y,c1.w,c1.h,brandIdx,1.0);
+        ctx.restore();
+      }
+    }
   }
 
   // ── Instruction panel (start board PNG, centered on canvas) ──

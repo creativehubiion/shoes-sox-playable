@@ -6,3 +6,5 @@ Screens/
 *.eps
 *.tmp
 .claude/
+
+.vercel

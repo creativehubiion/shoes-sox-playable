@@ -1,0 +1,9 @@
+*.psd
+*.psb
+*.ai
+*.pdf
+*.eps
+*.tmp
+Screens/
+.claude/
+.git/
