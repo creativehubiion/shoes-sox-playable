@@ -566,16 +566,16 @@ function drawGameScreen(time){
     if(images.biggestrange) ctx.drawImage(images.biggestrange, 34, 827);
   }
 
-  // DEBUG: skip to end screen button
-  ctx.save();
-  ctx.fillStyle='rgba(255,0,0,0.5)';
-  ctx.fillRect(580,10,50,30);
-  ctx.fillStyle='#fff';
-  ctx.font='bold 12px sans-serif';
-  ctx.textAlign='center';
-  ctx.textBaseline='middle';
-  ctx.fillText('END',605,25);
-  ctx.restore();
+  // // DEBUG: skip to end screen button
+  // ctx.save();
+  // ctx.fillStyle='rgba(255,0,0,0.5)';
+  // ctx.fillRect(580,10,50,30);
+  // ctx.fillStyle='#fff';
+  // ctx.font='bold 12px sans-serif';
+  // ctx.textAlign='center';
+  // ctx.textBaseline='middle';
+  // ctx.fillText('END',605,25);
+  // ctx.restore();
 
 
   // Shoes&Sox logo at top (always topmost layer)
@@ -956,10 +956,10 @@ function onDown(e){
   }
 
 
-  // DEBUG: skip to end
-  if(state==='playing' && pos.x>=580 && pos.x<=630 && pos.y>=10 && pos.y<=40){
-    state='end'; return;
-  }
+  // // DEBUG: skip to end
+  // if(state==='playing' && pos.x>=580 && pos.x<=630 && pos.y>=10 && pos.y<=40){
+  //   state='end'; return;
+  // }
 
   if(state!=='playing') return;
 
