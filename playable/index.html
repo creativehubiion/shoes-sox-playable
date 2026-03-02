@@ -634,9 +634,9 @@ function drawDrawer(time){
       ctx.textAlign='center';
       ctx.textBaseline='middle';
       ctx.fillStyle='#fff';
-      ctx.font='500 28px TheFuture,sans-serif';
-      ctx.fillText('Tap any sneaker below to receive', GW/2, centerY-18);
-      ctx.fillText('$10.00 in Rewards with Fit Club', GW/2, centerY+18);
+      ctx.font='500 26px TheFuture,sans-serif';
+      ctx.fillText('The biggest brands, the best range.', GW/2, centerY-18);
+      ctx.fillText('Tap any sneaker to shop now at Shoes & Sox.', GW/2, centerY+18);
       ctx.restore();
     }
   }
@@ -890,7 +890,7 @@ function showEndOverlay(){
   ctaEl.style.left=(110*scale)+'px';
   ctaEl.style.top=(809*scale)+'px';
   ctaEl.style.width=(421*scale)+'px';
-  ctaEl.onclick=function(){ window.open('https://www.shoesandsox.com.au/','_blank'); };
+  ctaEl.onclick=function(){ window.open('https://shoesandsox.com.au/?utm_source=programmatic&utm_medium=iion&utm_campaign=sneaker-month','_blank'); };
 
   // Play Again button
   var playBtn=document.getElementById('playAgainBtn');
@@ -951,7 +951,7 @@ function onDown(e){
 
   if(state==='end'){
     // Any tap goes to website
-    window.open('https://www.shoesandsox.com.au/','_blank');
+    window.open('https://shoesandsox.com.au/?utm_source=programmatic&utm_medium=iion&utm_campaign=sneaker-month','_blank');
     return;
   }
 
@@ -1052,16 +1052,16 @@ function onUp(e){
         if(pos.x>=wx && pos.x<=wx+winW && pos.y>=sliderY && pos.y<=sliderY+winH){
           var brandName=BRANDS[drawerUnlocked[i]];
           var shoeUrls={
-            'adidas':'https://shoesandsox.com.au/products/gazelle-indr-ps-g-powder-plum-lucid-pink-gum',
-            'nike':'https://shoesandsox.com.au/products/air-max-bia-ps-b-black-university-red-white',
-            'skechers':'https://shoesandsox.com.au/products/cosmic-glow-inf-silver-multi',
-            'new balance':'https://shoesandsox.com.au/products/327-grade-school-white-stone',
-            'asics':'https://shoesandsox.com.au/products/contend-9-grade-school-white-saba-blue',
-            'vans':'https://shoesandsox.com.au/products/old-skool-youth-black-white',
-            'converse':'https://shoesandsox.com.au/products/chuck-taylor-astar-hi-yth-white',
-            'reebok':'https://shoesandsox.com.au/products/club-c-white-glen-green-vector-blue'
+            'adidas':'https://shoesandsox.com.au/products/gazelle-indr-ps-g-powder-plum-lucid-pink-gum?utm_source=programmatic&utm_medium=iion&utm_campaign=sneaker-month',
+            'nike':'https://shoesandsox.com.au/products/air-max-bia-ps-b-black-university-red-white?utm_source=programmatic&utm_medium=iion&utm_campaign=sneaker-month',
+            'skechers':'https://shoesandsox.com.au/products/infinite-heart-colour-lovin-youth-lavender-blue-multi?utm_source=programmatic&utm_medium=iion&utm_campaign=sneaker-month',
+            'new balance':'https://shoesandsox.com.au/products/327-el-pre-school-white-stone?utm_source=programmatic&utm_medium=iion&utm_campaign=sneaker-month',
+            'asics':'https://shoesandsox.com.au/products/contend-9-grade-school-white-saba-blue?utm_source=programmatic&utm_medium=iion&utm_campaign=sneaker-month',
+            'vans':'https://shoesandsox.com.au/products/old-skool-youth-black-white?utm_source=programmatic&utm_medium=iion&utm_campaign=sneaker-month',
+            'converse':'https://shoesandsox.com.au/products/chuck-taylor-astar-hi-yth-white?utm_source=programmatic&utm_medium=iion&utm_campaign=sneaker-month',
+            'reebok':'https://shoesandsox.com.au/products/club-c-white-glen-green-vector-blue?utm_source=programmatic&utm_medium=iion&utm_campaign=sneaker-month'
           };
-          window.open(shoeUrls[brandName]||'https://www.shoesandsox.com.au/','_blank');
+          window.open(shoeUrls[brandName]||'https://shoesandsox.com.au/?utm_source=programmatic&utm_medium=iion&utm_campaign=sneaker-month','_blank');
           return;
         }
       }
